@@ -13,8 +13,6 @@
 \date{}
 \maketitle
 
-% TODO: Review the paper and ask about the topic to the prof
-
 \section{Motivation}
 Real world systems are often continuous, therefore, there is a lot of pre-existing
 literature and techniques to handle continuous signals via continuous means
@@ -53,14 +51,14 @@ $$
 	H(s) = 1/s
 $$
 
-Taking the inverse Laplace transform of that system:
+Taking the inverse Laplace transform of that system\footnote{Assuming initial condition is 0.}:
 $$
 	y'(t) = x(t)
 $$
 
 Integrate to solve for $y(t)$:
 $$
-	y(t) = \int_0^t{x(t) \, dt}
+	y(t) = \int_0^t{x(\tau) \, \tau}
 $$
 
 Then redefine the system as steps based on $T$:
@@ -87,42 +85,96 @@ $$
 We also know that this is supposed to be the same as the transfer function
 of our continuous system, therefore:
 $$
-	\frac{1}{s} \approx \frac{T (z + 1)}{2 (z - 1)} \rightarrow z \approx \frac{1 + sT/2}{1 - sT/2}
+	\frac{1}{s} \approx \frac{T (z + 1)}{2 (z - 1)} \implies z \approx \frac{1 + sT/2}{1 - sT/2}
 $$
 
-\section{Driving an oscillation through digital input}
-A common classical control theory problem involves manipulating the frequency of
-an oscillating mass. However, sometimes the controller has to be implemented through
-an IC or microcontroller. For example, this system with input force $x(t)$:
-$$
-	y''(t) = x(t) \rightarrow H(s) = \frac{1}{s^2}
-$$
-It doesn't oscillate at all, therefore the input force can be used as a controller.
+\section{Discretizing a spring-mass}
+A common dynamical system that oscillates is the spring-mass. It can be used
+to model multiple natural phenomena therefore modelling it as a discrete
+system has several applications (such as a Kalman Filter's prediction model).
 
-Then we can use Tustin's Method to discretize our system:
+The system with $m = 1, k=1$ is described as the following differential equation
+\footnote{These values were selected to ensure the system oscillates}:
 $$
-	\transf{z} = \frac{4(z - 1)^2}{T^2(z + 1)^2}
+	y''(t) + y(t) = x(t)
 $$
 
-Notice how the system went from having a pole at $s = 0$ to haivng poles at
-$z = \pm 1$. This is one of the side-effects of using Tustin's method.
+Where $x$ is an external force and $y$ is the position of the mass relative
+to the equilibrium point at time $t$. All initial conditions are 0.
 
-After rearranging to get the digital system\footnote{This technique could be used
-	to obtain synthesized instruments through physical principles. Albeit it gets
-	complicated past the simple oscillation case}:
+Obtaining the transfer function via the Laplace transform:
 $$
-	y_t = \frac{T^2}{4}(x_t + 2x_{t-1} + x_{t-2}) + 2y_{t-1} - y_{t-2}
+	Y(s)(s^2 + 1) = X(s) \rightarrow H(s) = \frac{1}{s^2 + 1}
 $$
 
-In the ideal case an arbitrary force can be applied to the controller at each
-time-step, a simple control law to get the desired frequency $r$ can be obtained:
+Applying Tustin's Method:
+\begin{align*}
+	\transf{z} & = \frac{1}{(\frac{2(z - 1)}{T(z + 1)})^2 + 1}              \\
+	\transf{z} & = \frac{1}{\frac{4(z - 1)^2 + T^2(z + 1)^2}{T^2(z + 1)^2}} \\
+	\transf{z} & = \frac{T^2(z + 1)^2}{4(z - 1)^2 + T^2(z + 1)^2}           \\
+\end{align*}
+
+As one can see here, the poles of the original system have been preserved
+as poles $\pm i$ are still present in their respective planes. However,
+there are other side-effects in the frequency response:
+
+The continuous frequency response of this system is:
 $$
-	x_t = C_p(r - y_{t-1}) - C_d(\frac{y_{t-1} + y_{t-2}}{2})
+	H(i\Omega) = \frac{1}{1 - \Omega^2}
 $$
 
-In this controller we are using $C_p$ to approach our desired frequency while
-$C_d$ will dampen the system. Further analysis would be needed to prove the
-system remains stable under various coefficient values, however, that is
-beyond the scope of this short paper.
+On the other hand, the discrete system's frequency response is a bit more
+involved to compute. Substitute $z = e^{i\omega}$, where $\omega = \Omega T$:
+$$
+	\transf{e^{i\omega}} = \frac{T^2(e^{i\omega} + 1)^2}{4(e^{i\omega} - 1)^2 + T^2(e^{i\omega} + 1)^2}
+$$
+
+Apply phasor identities and simplify:
+\begin{align*}
+	\transf{e^{i\omega}} & =
+	\frac{T^2(e^{i\omega/2}(e^{i\omega/2} + e^{-i\omega/2}))^2}
+	{
+		4(e^{i\omega/2}(e^{i\omega/2} - e^{-i\omega/2}))^2
+		+ T^2(e^{i\omega/2}(e^{i\omega/2} + e^{-i\omega/2}))^2
+	}                                             \\
+	\transf{e^{i\omega}} &
+	= \frac{T^2 4\cos^2(\omega/2)e^{i\omega}}
+	{
+		-16\sin^2(\omega/2)e^{i\omega}
+		+ T^2 4\cos^2(\omega/2)e^{i\omega}
+	}                                             \\
+	\transf{e^{i\omega}} &
+	= \frac{T^2 \cos^2(\omega/2)e^{i\omega}}
+	{
+		T^2 \cos^2(\omega/2)e^{i\omega}
+		-4\sin^2(\omega/2)e^{i\omega}
+	}                                             \\
+	\transf{e^{i\omega}} &
+	= \frac{1}{1 - \frac{4}{T^2}\tan^2(\omega/2)} \\
+	\transf{e^{i\omega}} &
+	= \frac{1}{1 - (\frac{2}{T}\tan(\omega/2))^2} \\
+\end{align*}
+
+From this one can see that the magnitude response of the filter has been warped
+nonlinearly. For lower $\omega$, the magnitudes are closer to the real oscillation's
+magnitude. On the other hand, as $\omega \rightarrow \pi$ the magnitudes approach
+0 unlike the continuous system.
+
+\section{Comparison to analytical solution}
+Another key side effect of the method is phase lag. However, because of the
+analytical complexity of solving for a phase lag function. This paper will simulate
+analytical solution of the differential equation against the filter.
+
+\subsection{Analytical Solution}
+Given start impulse strength $I_0$:
+$$
+	y'' + y = I_0 \delta \rightarrow y = I_0 \sin(t)
+$$
+
+\subsection{Discrete filter equation}
+After applying the inverse $z$-transform, one will obtain the filter equation:
+$$
+	y_{t} = \frac{1}{4 + T^2}(T^2(x_{t} + 2x_{t-1} + x_{t-2}) - 2(T^2 - 8)y_{t-1} - (4 + T^2)y_{t-2})
+$$
 
 \end{document}
