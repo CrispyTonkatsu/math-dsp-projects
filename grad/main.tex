@@ -1,4 +1,4 @@
-\documentclass{article}
+\documentclass{artikel1}
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{graphicx}
@@ -27,9 +27,9 @@ Tustin's Method, also known as the Bilinear Transform, is a method for convertin
 analog filters to digital filters. The formal derivation of this method is as
 follows:
 
-Let $s \in \mathbb C$ and $T$ be the integration step (to be discussed later).
+Let $s \in \mathbb C$ and $T_s$ be the integration step (to be discussed later).
 $$
-	z = e^{sT} = \frac{e^{sT_s/2}}{e^{-sT_s/2}}
+	z = e^{sT_s} = \frac{e^{sT_s/2}}{e^{-sT_s/2}}
 $$
 
 From here, we can approximate the exponential using the Taylor series of $e^x$:
@@ -58,7 +58,7 @@ $$
 
 Integrate to solve for $y(t)$:
 $$
-	y(t) = \int_0^t{x(\tau) \, \tau}
+	y(t) = \int_0^t{x(\tau) \, d\tau}
 $$
 
 Then redefine the system as steps based on $T_s$:
@@ -124,7 +124,7 @@ $$
 $$
 
 On the other hand, the discrete system's frequency response is a bit more
-involved to compute. Substitute $z = e^{i\omega}$, where $\omega = \Omega T$:
+involved to compute. Substitute $z = e^{i\omega}$, where $\omega = \Omega T_s$:
 $$
 	\transf{e^{i\omega}} = \frac{T_s^2(e^{i\omega} + 1)^2}{4(e^{i\omega} - 1)^2 + T_s^2(e^{i\omega} + 1)^2}
 $$
@@ -157,13 +157,13 @@ Apply phasor identities and simplify:
 
 From this one can see that the magnitude response of the filter has been warped
 nonlinearly. For lower $\omega$, the magnitudes are closer to the real oscillation's
-magnitude. On the other hand, as $\omega \rightarrow \pi$ the magnitudes approach
+magnitude. On the other hand, as $\omega$ approaches $\pi$ the magnitudes approach
 0 unlike the continuous system.
 
 \section{Comparison to analytical solution}
 Another key side effect of the method is phase lag. However, because of the
-analytical complexity of solving for a phase lag function. This paper will simulate
-analytical solution of the differential equation against the filter.
+analytical complexity of solving for the phase lag function, this paper will simulate
+the differential equation against the obtained filter.
 
 \subsection{Analytical Solution}
 Given start impulse strength $I_0$:
@@ -177,12 +177,35 @@ $$
 	y_{t} = \frac{1}{4 + T_s^2}(T_s^2(x_{t} + 2x_{t-1} + x_{t-2}) - 2(T_s^2 - 4)y_{t-1} - (4 + T_s^2)y_{t-2})
 $$
 
-Because of the discrete nature, the intial impulse has to be redefined as such:
+Because of the discrete nature, the initial impulse has to be redefined as such to account
+for the integration taking place:
 $$
 	x_0 = \frac{I_0}{T_s}
 $$
 
 \subsection{Graphs of the wave}
-%% TODO: Left off here
+\begin{figure}[h]
+	\includegraphics[width=\textwidth]{./modelgraph.png}
+	\caption{
+		Graph showing the phase lag of the oscillation as time step approaches 0.
+	}
+	\label{fig:graphs}
+\end{figure}
+
+In figure \ref{fig:graphs}
+, the waves start to slowly drift after each complete oscillation. As the time step $T_s$
+gets larger, the phase lag is more intense to the point the error is noticeable earlier
+as opposed to the smaller $T_s$.
+Another notable feature of the model is error grows as $T_s$ grows. This is an artifact
+of the trapezoidal integration discussed prior.
+
+\section{Summary}
+So in this short overview, the derivation of the method was covered through Taylor
+expansion and trapezoidal integration. After that, Tustin's method was applied to
+an undamped oscillation to compare the approximation to the analytical solution.
+
+While this method introduces errors over time, it can be applied in the synthesizing
+of analog audio filters (such as those found in guitar pedals), stable modelling of waves
+and more.
 
 \end{document}

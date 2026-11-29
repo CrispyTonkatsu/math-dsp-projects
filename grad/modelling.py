@@ -43,9 +43,9 @@ for ax, sample_count in zip(axes.flat, cases):
     T, _, Y = gen_wave(initial_impulse, sample_count, cycles)
     ax.plot(T, Y, label="Tustin")
 
-    ax.set_title(f"$T = {time_step:.3g}$")
+    ax.set_title(f"$T_s = {time_step:.3g}$")
     ax.set_xlabel("Time t", loc="left")
     ax.set_ylabel("Position y(t)", loc="bottom")
     ax.grid(True)
 
-plt.show()
+plt.savefig("modelgraph.png")
