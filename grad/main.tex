@@ -184,7 +184,7 @@ $$
 $$
 
 \subsection{Graphs of the wave}
-\begin{figure}[h]
+\begin{figure}[hbtp]
 	\includegraphics[width=\textwidth]{./modelgraph.png}
 	\caption{
 		Graph showing the phase lag of the oscillation as time step approaches 0.
@@ -196,14 +196,12 @@ In figure \ref{fig:graphs}
 , the waves start to slowly drift after each complete oscillation. As the time step $T_s$
 gets larger, the phase lag is more intense to the point the error is noticeable earlier
 as opposed to the smaller $T_s$.
-Another notable feature of the model is error grows as $T_s$ grows. This is an artifact
-of the trapezoidal integration discussed prior.
+Another notable feature of the model is error grows as $T_s$ grows. This is an artifact of the trapezoidal integration discussed prior.
 
 \section{Summary}
 So in this short overview, the derivation of the method was covered through Taylor
 expansion and trapezoidal integration. After that, Tustin's method was applied to
 an undamped oscillation to compare the approximation to the analytical solution.
-
 While this method introduces errors over time, it can be applied in the synthesizing
 of analog audio filters (such as those found in guitar pedals), stable modelling of waves
 and more.
