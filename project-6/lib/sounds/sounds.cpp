@@ -1,7 +1,6 @@
 #include "sounds.hpp"
 #include "filters.hpp"
 #include <cstdint>
-#include <optional>
 
 std::vector<Complex> play_note(
   const std::size_t sample_rate,
@@ -58,8 +57,19 @@ std::vector<Complex> play_note(
   return samples;
 }
 
-std::optional<NoteData> read_note(std::string_view string) {
-  const std::vector<char> tokens{string.begin(), string.end()};
+std::vector<Complex> play_track(
+  const std::size_t sample_rate,
+  const std::vector<NoteData>& notes
+) {
+  std::vector<Complex> output;
 
-  return std::nullopt;
+  for (const NoteData& note: notes) {
+    const std::vector<Complex>& string{
+      play_note(sample_rate, note.duration, note.frequency, note.intensity)
+    };
+
+    output.insert(output.end(), string.begin(), string.end());
+  }
+
+  return output;
 }

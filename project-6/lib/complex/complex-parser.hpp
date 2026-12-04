@@ -14,13 +14,12 @@ using ComplexTokenVariant = typename ComplexTokenizer::TokenVariant;
 
 using ComplexTokenList = std::vector<ComplexTokenVariant>;
 
-auto match_number();
 auto match_op(char character);
 auto match_i();
 
 auto match_sign();
 auto match_signed_number();
-auto match_imaginary_number();
+auto match_signed_i();
 
 auto match_a();
 auto match_bi();

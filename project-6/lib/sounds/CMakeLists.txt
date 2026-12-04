@@ -1,4 +1,4 @@
-add_library(sounds sounds.cpp)
+add_library(sounds sounds.cpp sheet-reader.cpp)
 target_include_directories(sounds PUBLIC .)
 target_link_libraries(sounds
  PRIVATE
@@ -6,4 +6,5 @@ target_link_libraries(sounds
  complex-number
  complex-number-parser
  filters
+ utils
 )

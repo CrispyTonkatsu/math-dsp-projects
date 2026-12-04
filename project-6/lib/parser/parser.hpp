@@ -1,9 +1,12 @@
 #pragma once
 
 #include <concepts>
+#include <iostream>
 #include <optional>
+#include <ostream>
 #include <variant>
 #include <vector>
+#include "tokens.hpp"
 
 template<typename TokenType>
 class TokenCursor {
@@ -18,9 +21,15 @@ public:
 
   std::size_t get_position() const { return position; }
 
-  void restore(std::size_t new_position) { position = new_position; }
+  void restore(std::size_t new_position) {
+    position = new_position;
+    std::cout << "Restoring: " << position<<std::endl;
+  }
 
-  void consume() { position++; }
+  void consume() {
+    position++;
+    std::cout << "Position: " << position << std::endl;
+  }
 
   bool is_end() const { return position >= tokens.size(); }
 
@@ -122,9 +131,7 @@ auto map(const P& parser, F mapper) {
   using NewT = std::invoke_result_t<F, OldT>;
 
   return make_parser<TokenType, NewT>(
-    [parser, mapper](
-      TokenCursor<TokenType>& cursor
-    ) -> std::optional<NewT> {
+    [parser, mapper](TokenCursor<TokenType>& cursor) -> std::optional<NewT> {
       auto result{parser.parse(cursor)};
 
       if (!result) {
@@ -168,6 +175,52 @@ auto alt(const P1& p1, const P2& p2) {
       cursor.restore(checkpoint);
 
       return std::nullopt;
+    }
+  );
+}
+
+template<typename TokenVariant>
+auto match_int() {
+  return make_parser<TokenVariant, int>(
+    [](TokenCursor<TokenVariant>& cursor) -> std::optional<int> {
+      const IntToken* token{cursor.template peek<IntToken>()};
+
+      std::cout<< "Inside int";
+
+      if (!token) {
+        return std::nullopt;
+      }
+
+      const std::optional<int> int_opt{token->to_number()};
+      if (!int_opt.has_value()) {
+        return std::nullopt;
+      }
+
+      cursor.consume();
+      return int_opt.value();
+    }
+  );
+}
+
+template<typename TokenVariant>
+auto match_decimal() {
+  return make_parser<TokenVariant, double>(
+    [](TokenCursor<TokenVariant>& cursor) -> std::optional<double> {
+      const DecimalToken* token{cursor.template peek<DecimalToken>()};
+
+      std::cout<< "Inside double";
+
+      if (!token) {
+        return std::nullopt;
+      }
+
+      const std::optional<double> double_opt{token->to_number()};
+      if (!double_opt.has_value()) {
+        return std::nullopt;
+      }
+
+      cursor.consume();
+      return double_opt.value();
     }
   );
 }

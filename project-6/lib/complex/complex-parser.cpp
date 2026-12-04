@@ -1,30 +1,10 @@
-#include "complex-parser.hpp"
-
 #include <optional>
 #include <ostream>
 #include <string_view>
+
+#include "complex-parser.hpp"
 #include "complex-tokenizer.hpp"
 #include "parser.hpp"
-#include "tokens.hpp"
-
-auto match_number() {
-  return make_parser<ComplexTokenVariant, double>(
-    [](TokenCursor<ComplexTokenVariant>& cursor) -> std::optional<double> {
-      const DecimalToken* token{cursor.peek<DecimalToken>()};
-      if (!token) {
-        return std::nullopt;
-      }
-
-      const std::optional<double> double_opt{token->to_number()};
-      if (!double_opt.has_value()) {
-        return std::nullopt;
-      }
-
-      cursor.consume();
-      return double_opt.value();
-    }
-  );
-}
 
 auto match_op(char character) {
   return make_parser<ComplexTokenVariant, char>(
@@ -69,7 +49,7 @@ auto match_sign() {
 
 auto match_signed_number() {
   return map(
-    sequence(optional(match_sign()), match_number()),
+    sequence(optional(match_sign()), match_decimal<ComplexTokenVariant>()),
     [](const std::pair<std::optional<double>, double>& pair) {
       return pair.first.value_or(1.0) * pair.second;
     }
@@ -80,7 +60,7 @@ auto match_signed_i() {
   return map(
     sequence(
       optional(match_sign()),
-      sequence(optional(match_number()), match_i())
+      sequence(optional(match_decimal<ComplexTokenVariant>()), match_i())
     ),
     [](
       const std::pair<

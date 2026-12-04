@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include <optional>
 #include <string_view>
 #include "tokenizer.hpp"
@@ -29,6 +30,8 @@ struct BoolSingleToken {
       .append_token = append,
     };
   }
+
+  void print() const { std::cout << character << '\n'; }
 };
 
 template<typename T, bool (*F)(char), bool append = true>
@@ -60,6 +63,8 @@ struct BoolRunToken {
       .append_token = append,
     };
   }
+
+  void print() const { std::cout << text << '\n'; }
 };
 
 struct TextToken : BoolRunToken<TextToken, chardefs::is_letter_char> {};
