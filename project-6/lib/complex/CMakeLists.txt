@@ -9,7 +9,7 @@ target_link_libraries(complex-number
 
 add_library(complex-number-parser
  complex-parser.cpp
- tokenizer.cpp
+ complex-tokenizer.cpp
 )
 target_include_directories(complex-number-parser PUBLIC .)
 target_link_libraries(complex-number-parser

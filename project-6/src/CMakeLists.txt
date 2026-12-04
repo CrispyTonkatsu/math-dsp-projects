@@ -6,4 +6,5 @@ target_link_libraries(pluck
  utils
  filters
  sounds
+ parser
 )

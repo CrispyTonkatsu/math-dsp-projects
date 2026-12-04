@@ -1,13 +1,16 @@
-#include "parser.hpp"
-#include "tokenizer.hpp"
+#include "complex-parser.hpp"
 
 #include <optional>
+#include <ostream>
 #include <string_view>
+#include "complex-tokenizer.hpp"
+#include "parser.hpp"
+#include "tokens.hpp"
 
 auto match_number() {
   return make_parser<ComplexTokenVariant, double>(
     [](TokenCursor<ComplexTokenVariant>& cursor) -> std::optional<double> {
-      const NumberToken* token{cursor.peek<NumberToken>()};
+      const DecimalToken* token{cursor.peek<DecimalToken>()};
       if (!token) {
         return std::nullopt;
       }
@@ -25,8 +28,10 @@ auto match_number() {
 
 auto match_op(char character) {
   return make_parser<ComplexTokenVariant, char>(
-    [character](TokenCursor<ComplexTokenVariant>& cursor) -> std::optional<char> {
-      const OperatorToken* token{cursor.peek<OperatorToken>()};
+    [character](
+      TokenCursor<ComplexTokenVariant>& cursor
+    ) -> std::optional<char> {
+      const SignToken* token{cursor.peek<SignToken>()};
       if (!token) {
         return std::nullopt;
       }
@@ -44,7 +49,7 @@ auto match_op(char character) {
 auto match_i() {
   return make_parser<ComplexTokenVariant, char>(
     [](TokenCursor<ComplexTokenVariant>& cursor) -> std::optional<char> {
-      const ImaginaryUnitToken* token{cursor.peek<ImaginaryUnitToken>()};
+      const ImaginaryToken* token{cursor.peek<ImaginaryToken>()};
       if (!token) {
         return std::nullopt;
       }
@@ -71,11 +76,21 @@ auto match_signed_number() {
   );
 }
 
-auto match_imaginary_number() {
+auto match_signed_i() {
   return map(
-    sequence(match_signed_number(), match_i()),
-    [](const std::pair<double, char>& pair) {
-      return Complex::from_cartesian(0, pair.first);
+    sequence(
+      optional(match_sign()),
+      sequence(optional(match_number()), match_i())
+    ),
+    [](
+      const std::pair<
+        std::optional<double>,
+        std::pair<std::optional<double>, char>>& pair
+    ) {
+      return Complex::from_cartesian(
+        0,
+        pair.first.value_or(1.0) * pair.second.first.value_or(1.0)
+      );
     }
   );
 }
@@ -86,7 +101,7 @@ auto match_a() {
   });
 }
 
-auto match_bi() { return match_imaginary_number(); }
+auto match_bi() { return match_signed_i(); }
 
 auto match_a_bi() {
   return map(             //
@@ -117,12 +132,22 @@ auto match_complex() {
 }
 
 std::optional<Complex> parse_cartesian(std::string_view string) {
-  std::optional<ComplexTokenList> tokens_opt{tokenize(string)};
+  std::optional<ComplexTokenList> tokens_opt{
+    ComplexTokenizer::tokenize(string),
+  };
 
   if (!tokens_opt.has_value()) {
     return std::nullopt;
   }
 
   TokenCursor cursor{tokens_opt.value()};
-  return match_complex().parse(cursor);
+
+  const std::optional<Complex> val{match_complex().parse(cursor)};
+  if (!cursor.is_end()) {
+    std::cerr << "[ComplexParser] Complex number has additional terms"
+              << std::endl;
+    return std::nullopt;
+  }
+
+  return val;
 }

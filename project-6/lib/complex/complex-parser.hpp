@@ -1,7 +1,18 @@
 #pragma once
 
 #include <optional>
+
 #include "complex.hpp"
+#include "complex-tokenizer.hpp"
+#include "tokenizer.hpp"
+#include "tokens.hpp"
+
+using ComplexTokenizer =
+  Tokenizer<WhitespaceToken, ImaginaryToken, DecimalToken, SignToken>;
+
+using ComplexTokenVariant = typename ComplexTokenizer::TokenVariant;
+
+using ComplexTokenList = std::vector<ComplexTokenVariant>;
 
 auto match_number();
 auto match_op(char character);
