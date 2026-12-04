@@ -17,6 +17,8 @@ bool chardefs::is_accidental(char character) {
 
 bool chardefs::is_separator(char character) { return character == ','; }
 
+bool chardefs::is_fraction(char character) { return character == '/'; }
+
 auto match_pitch_class() {
   return make_parser<KeyTokenVariant, int>(
     [](TokenCursor<KeyTokenVariant>& cursor) -> std::optional<int> {
@@ -91,6 +93,20 @@ auto match_separator() {
   );
 }
 
+auto match_fraction_token() {
+  return make_parser<KeyTokenVariant, char>(
+    [](TokenCursor<KeyTokenVariant>& cursor) -> std::optional<char> {
+      const FractionToken* token{cursor.peek<FractionToken>()};
+      if (!token) {
+        return std::nullopt;
+      }
+
+      cursor.consume();
+      return token->character;
+    }
+  );
+}
+
 auto match_frequency() {
   return map(
     sequence(
@@ -109,16 +125,37 @@ auto match_frequency() {
   );
 }
 
+auto match_fraction() {
+  return map(
+    sequence(
+      match_int<KeyTokenVariant>(),
+      sequence(match_fraction_token(), match_int<KeyTokenVariant>())
+    ),
+    [](const std::pair<int, std::pair<char, int>>& value) {
+      return std::make_pair(value.first, value.second.second);
+    }
+  );
+}
+
 auto match_separated_decimal() {
   return map(
     sequence(
       match_separator(),
       alt(
         map(
-          match_int<KeyTokenVariant>(),
-          [](const int& value) { return static_cast<double>(value); }
+          match_fraction(),
+          [](const std::pair<int, int>& value) {
+            return static_cast<double>(value.first)
+                 / static_cast<double>(value.second);
+          }
         ),
-        match_decimal<KeyTokenVariant>()
+        alt(
+          map(
+            match_int<KeyTokenVariant>(),
+            [](const int& value) { return static_cast<double>(value); }
+          ),
+          match_decimal<KeyTokenVariant>()
+        )
       )
     ),
     [](const std::pair<char, double>& details) -> double {

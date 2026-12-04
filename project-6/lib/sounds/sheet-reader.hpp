@@ -14,6 +14,7 @@ namespace chardefs {
   bool is_pitch_class(char character);
   bool is_accidental(char character);
   bool is_separator(char character);
+  bool is_fraction(char character);
 }
 
 struct PitchClassToken
@@ -25,12 +26,15 @@ struct AccidentalToken
 struct SeparatorToken
     : BoolSingleToken<SeparatorToken, chardefs::is_separator> {};
 
+struct FractionToken : BoolSingleToken<FractionToken, chardefs::is_fraction> {};
+
 using KeyTokenizer = Tokenizer<
   WhitespaceToken,
   PitchClassToken,
   AccidentalToken,
   DecimalToken,
   IntToken,
+  FractionToken,
   SeparatorToken>;
 
 using KeyTokenVariant = typename KeyTokenizer::TokenVariant;
@@ -41,8 +45,10 @@ auto match_pitch_class();
 auto match_accidental();
 auto match_octave();
 auto match_separator();
+auto match_fraction_token();
 
 auto match_frequency();
+auto match_fraction();
 auto match_separated_decimal();
 auto match_note_data();
 
