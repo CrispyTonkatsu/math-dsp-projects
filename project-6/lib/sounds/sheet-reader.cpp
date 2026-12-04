@@ -2,7 +2,6 @@
 #include <iostream>
 #include <optional>
 #include <ostream>
-#include <variant>
 
 #include "sheet-reader.hpp"
 #include "parser.hpp"
@@ -79,15 +78,15 @@ auto match_octave() {
 }
 
 auto match_separator() {
-  return make_parser<KeyTokenVariant, std::monostate>(
-    [](TokenCursor<KeyTokenVariant>& cursor) -> std::optional<std::monostate> {
+  return make_parser<KeyTokenVariant, char>(
+    [](TokenCursor<KeyTokenVariant>& cursor) -> std::optional<char> {
       const SeparatorToken* token{cursor.peek<SeparatorToken>()};
       if (!token) {
         return std::nullopt;
       }
 
       cursor.consume();
-      return {};
+      return token->character;
     }
   );
 }
@@ -122,8 +121,7 @@ auto match_separated_decimal() {
         match_decimal<KeyTokenVariant>()
       )
     ),
-    [](const std::pair<std::monostate, double>& details) -> double {
-
+    [](const std::pair<char, double>& details) -> double {
       return details.second;
     }
   );

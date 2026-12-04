@@ -23,11 +23,8 @@ std::optional<std::vector<T>> read_file(
 
   std::vector<T> output;
   std::size_t lines_read{0};
-
-  while (!file.eof()) {
-    std::string buffer{};
-    std::getline(file, buffer);
-
+  std::string buffer{};
+  while (std::getline(file, buffer)) {
     const std::optional<T> number_opt{F(buffer)};
     if (!number_opt) {
       std::cerr << "[FileReader] Invalid data: " << buffer << "\n";

@@ -1,6 +1,8 @@
 #include "sounds.hpp"
 #include "filters.hpp"
 #include <cstdint>
+#include <iostream>
+#include <ostream>
 
 std::vector<Complex> play_note(
   const std::size_t sample_rate,

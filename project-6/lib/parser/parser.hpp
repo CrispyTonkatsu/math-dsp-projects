@@ -1,9 +1,7 @@
 #pragma once
 
 #include <concepts>
-#include <iostream>
 #include <optional>
-#include <ostream>
 #include <variant>
 #include <vector>
 #include "tokens.hpp"
@@ -21,15 +19,9 @@ public:
 
   std::size_t get_position() const { return position; }
 
-  void restore(std::size_t new_position) {
-    position = new_position;
-    std::cout << "Restoring: " << position<<std::endl;
-  }
+  void restore(std::size_t new_position) { position = new_position; }
 
-  void consume() {
-    position++;
-    std::cout << "Position: " << position << std::endl;
-  }
+  void consume() { position++; }
 
   bool is_end() const { return position >= tokens.size(); }
 
@@ -184,9 +176,6 @@ auto match_int() {
   return make_parser<TokenVariant, int>(
     [](TokenCursor<TokenVariant>& cursor) -> std::optional<int> {
       const IntToken* token{cursor.template peek<IntToken>()};
-
-      std::cout<< "Inside int";
-
       if (!token) {
         return std::nullopt;
       }
@@ -207,9 +196,6 @@ auto match_decimal() {
   return make_parser<TokenVariant, double>(
     [](TokenCursor<TokenVariant>& cursor) -> std::optional<double> {
       const DecimalToken* token{cursor.template peek<DecimalToken>()};
-
-      std::cout<< "Inside double";
-
       if (!token) {
         return std::nullopt;
       }
