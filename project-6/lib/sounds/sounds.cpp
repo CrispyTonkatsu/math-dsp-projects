@@ -21,7 +21,7 @@ std::vector<Complex> play_note(
   const std::size_t noise_length{static_cast<std::size_t>(pluck_strength * L)};
 
   for (std::size_t i{0}; i < noise_length; i++) {
-    int sample{(std::rand() % max_bound) - max_sample};
+    const int sample{(std::rand() % max_bound) - max_sample};
 
     samples[i] =
       Complex::from_cartesian(static_cast<double>(sample) / max_sample, 0.0);
@@ -40,11 +40,15 @@ std::vector<Complex> play_note(
       std::sin((1 - delta) * half_omega) / std::sin((1 + delta) * half_omega)
     };
 
+    const double R{
+      std::pow(0.001, (1.0 / (duration * static_cast<double>(sample_rate))))
+    };
+
     apply_filters<LowPass, AllPass, Comb>(
       std::tuple{
         LowPass::Config{.a = 0.5},
         AllPass::Config{.a = fine_tune},
-        Comb::Config{.R = 0.99985, .L = L},
+        Comb::Config{.R = R, .L = L},
     },
       samples
     );

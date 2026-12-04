@@ -4,5 +4,6 @@ target_link_libraries(sounds
  PRIVATE
  project-warnings
  complex-number
+ complex-number-parser
  filters
 )

@@ -1,6 +1,5 @@
-#include <array>
-#include <cmath>
 #include <iostream>
+#include <ostream>
 
 #include "sounds.hpp"
 #include "utils.hpp"
@@ -14,16 +13,12 @@ int main(int argc, char** argv) {
   const double start_freq{std::stod(argv[1])};
 
   constexpr std::size_t sample_rate{44100};
-  constexpr std::size_t duration{1};
-
-  const std::array<std::size_t, 8> scale{0, 2, 4, 5, 7, 9, 11, 12};
+  constexpr double duration{1.0};
 
   std::vector<Complex> samples{};
   for (std::size_t i{0}; i < 8; i++) {
-    const double target_freq{start_freq * std::pow(2.0, scale[i] / 12.0)};
-
     std::vector<Complex> string{
-      play_note(sample_rate, duration, target_freq, 0.5)
+      play_note(sample_rate, duration, start_freq, 0.2)
     };
 
     samples.insert(samples.end(), string.begin(), string.end());
