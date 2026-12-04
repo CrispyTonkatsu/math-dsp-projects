@@ -117,7 +117,7 @@ auto match_complex() {
 }
 
 std::optional<Complex> parse_cartesian(std::string_view string) {
-  std::optional<TokenList> tokens_opt{tokenize(string)};
+  std::optional<ComplexTokenList> tokens_opt{tokenize(string)};
 
   if (!tokens_opt.has_value()) {
     return std::nullopt;

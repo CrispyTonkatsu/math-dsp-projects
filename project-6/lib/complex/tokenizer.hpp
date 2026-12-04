@@ -25,14 +25,14 @@ struct ImaginaryUnitToken {
 using ComplexTokenVariant =
     std::variant<NumberToken, OperatorToken, ImaginaryUnitToken>;
 
-using TokenList = std::vector<ComplexTokenVariant>;
+using ComplexTokenList = std::vector<ComplexTokenVariant>;
 
 bool is_valid_char(char character);
 bool is_number_char(char character);
 bool is_operator_char(char character);
 bool is_imaginary_char(char character);
 
-std::optional<TokenList> tokenize(std::string_view string);
+std::optional<ComplexTokenList> tokenize(std::string_view string);
 
 struct TokenResult {
   ComplexTokenVariant token;

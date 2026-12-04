@@ -53,8 +53,8 @@ bool is_operator_char(char character) {
 
 bool is_imaginary_char(char character) { return character == 'i'; }
 
-std::optional<TokenList> tokenize(std::string_view string) {
-  TokenList output{};
+std::optional<ComplexTokenList> tokenize(std::string_view string) {
+  ComplexTokenList output{};
 
   std::size_t index{0};
   const std::size_t length{string.length()};

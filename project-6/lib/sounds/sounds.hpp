@@ -11,8 +11,6 @@ struct NoteData {
   double pluck_strength;
 };
 
-std::optional<NoteData> read_note(std::string_view string);
-
 std::vector<Complex> play_note(
   const std::size_t sample_rate,
   const double duration,
