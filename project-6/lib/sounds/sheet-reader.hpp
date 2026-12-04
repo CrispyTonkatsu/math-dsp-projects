@@ -29,8 +29,8 @@ using KeyTokenizer = Tokenizer<
   WhitespaceToken,
   PitchClassToken,
   AccidentalToken,
-  IntToken,
   DecimalToken,
+  IntToken,
   SeparatorToken>;
 
 using KeyTokenVariant = typename KeyTokenizer::TokenVariant;

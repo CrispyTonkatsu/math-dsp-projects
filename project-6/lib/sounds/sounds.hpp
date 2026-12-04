@@ -13,5 +13,6 @@ std::vector<Complex> play_note(
 
 std::vector<Complex> play_track(
   const std::size_t sample_rate,
-  const std::vector<NoteData>& notes
+  const std::vector<NoteData>& notes,
+  const double BPM
 );

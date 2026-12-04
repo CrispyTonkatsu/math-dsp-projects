@@ -9,7 +9,7 @@ namespace chardefs {
   bool is_letter_char(char character);
   bool is_whitespace_char(char character);
   bool is_digit_char(char character);
-  bool is_decimal_char(char character);
+  bool is_decimal_dot_char(char character);
 }
 
 template<typename T, bool (*F)(char), bool append = true>
@@ -76,6 +76,15 @@ struct IntToken : BoolRunToken<IntToken, chardefs::is_digit_char> {
   std::optional<int> to_number() const;
 };
 
-struct DecimalToken : BoolRunToken<DecimalToken, chardefs::is_decimal_char> {
+struct DecimalToken {
+  std::string_view text;
+
+  static std::optional<ReadResult<DecimalToken>> try_read(
+    std::string_view string,
+    std::size_t start_index
+  );
+
   std::optional<double> to_number() const;
+
+  void print() const { std::cout << text << '\n'; }
 };
