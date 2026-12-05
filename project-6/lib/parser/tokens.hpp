@@ -10,6 +10,7 @@ namespace chardefs {
   bool is_whitespace_char(char character);
   bool is_digit_char(char character);
   bool is_decimal_dot_char(char character);
+  bool is_newline(char character);
 }
 
 template<typename T, bool (*F)(char), bool append = true>
@@ -71,6 +72,9 @@ struct TextToken : BoolRunToken<TextToken, chardefs::is_letter_char> {};
 
 struct WhitespaceToken
     : BoolRunToken<WhitespaceToken, chardefs::is_whitespace_char, false> {};
+
+struct NewLineToken
+    : BoolSingleToken<NewLineToken, chardefs::is_newline, true> {};
 
 struct IntToken : BoolRunToken<IntToken, chardefs::is_digit_char> {
   std::optional<int> to_number() const;

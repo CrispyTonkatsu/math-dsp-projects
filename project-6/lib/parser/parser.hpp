@@ -210,3 +210,19 @@ auto match_decimal() {
     }
   );
 }
+
+template<typename TokenVariant>
+auto match_text() {
+  return make_parser<TokenVariant, std::string>(
+    [](TokenCursor<TokenVariant>& cursor) -> std::optional<std::string> {
+      const TextToken* token{cursor.template peek<TextToken>()};
+      if (!token) {
+        return std::nullopt;
+      }
+
+      cursor.consume();
+      const std::string output(token->text.begin(), token->text.end());
+      return output;
+    }
+  );
+}

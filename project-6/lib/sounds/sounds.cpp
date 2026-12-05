@@ -7,7 +7,8 @@ std::vector<Complex> play_note(
   const std::size_t sample_rate,
   const double duration,
   const double target_freq,
-  const double pluck_strength
+  const double pluck_strength,
+  const double R
 ) {
   constexpr uint16_t max_sample{15000};
   constexpr uint16_t max_bound{2 * max_sample + 1};
@@ -41,16 +42,11 @@ std::vector<Complex> play_note(
       std::sin((1 - delta) * half_omega) / std::sin((1 + delta) * half_omega)
     };
 
-    // TODO: Make R independent of duration
-    // const double R{
-    //   std::pow(0.001, (1.0 / (duration * static_cast<double>(sample_rate))))
-    // };
-
     apply_filters<LowPass, AllPass, Comb>(
       std::tuple{
         LowPass::Config{.a = 0.5},
         AllPass::Config{.a = fine_tune},
-        Comb::Config{.R = 0.99985, .L = L},
+        Comb::Config{.R = R, .L = L},
     },
       samples
     );
@@ -62,7 +58,8 @@ std::vector<Complex> play_note(
 std::vector<Complex> play_track(
   const std::size_t sample_rate,
   const std::vector<NoteData>& notes,
-  const double BPM
+  const double BPM,
+  const double R
 ) {
   std::vector<Complex> output;
 
@@ -70,7 +67,7 @@ std::vector<Complex> play_track(
     const double duration_seconds{note.duration * (60.0 / BPM)};
 
     const std::vector<Complex>& string{
-      play_note(sample_rate, duration_seconds, note.frequency, note.intensity)
+      play_note(sample_rate, duration_seconds, note.frequency, note.intensity, R)
     };
 
     output.insert(output.end(), string.begin(), string.end());

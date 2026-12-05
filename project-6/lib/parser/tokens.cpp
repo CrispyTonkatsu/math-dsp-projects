@@ -1,16 +1,18 @@
 #include "tokens.hpp"
 
 bool chardefs::is_letter_char(char character) {
-  return std::isalpha(character);
+  return (character >= 64 && character <= 90)
+      || (character >= 97 && character <= 122) || character == '.'
+      || character == '_';
 }
 
 bool chardefs::is_whitespace_char(char character) { return character == ' '; }
 
 bool chardefs::is_digit_char(char character) { return std::isdigit(character); }
 
-bool chardefs::is_decimal_dot_char(char character) {
-  return character == '.';
-}
+bool chardefs::is_decimal_dot_char(char character) { return character == '.'; }
+
+bool chardefs::is_newline(char character) { return character == '\n'; }
 
 std::optional<int> IntToken::to_number() const {
   if (text.size() == 0) {

@@ -86,7 +86,8 @@ struct Tokenizer {
       }
 
       if (failed) {
-        std::cerr << "[Tokenizer] Invalid string: " << string << std::endl;
+        std::cerr << "[Tokenizer] Invalid string:\n" << string << "\n"
+                  << "Position: " << index << std::endl;
         return std::nullopt;
       }
     }
