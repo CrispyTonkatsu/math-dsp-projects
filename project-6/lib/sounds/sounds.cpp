@@ -42,15 +42,15 @@ std::vector<Complex> play_note(
     };
 
     // TODO: Make R independent of duration
-    const double R{
-      std::pow(0.001, (1.0 / (duration * static_cast<double>(sample_rate))))
-    };
+    // const double R{
+    //   std::pow(0.001, (1.0 / (duration * static_cast<double>(sample_rate))))
+    // };
 
     apply_filters<LowPass, AllPass, Comb>(
       std::tuple{
         LowPass::Config{.a = 0.5},
         AllPass::Config{.a = fine_tune},
-        Comb::Config{.R = R, .L = L},
+        Comb::Config{.R = 0.99985, .L = L},
     },
       samples
     );
