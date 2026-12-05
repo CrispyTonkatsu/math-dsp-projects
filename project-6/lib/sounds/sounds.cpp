@@ -56,8 +56,6 @@ std::vector<Complex> play_note(
     );
   }
 
-  // TODO: Consider adding a fadeout at the end just so it's better sounding
-
   return samples;
 }
 
