@@ -1,9 +1,7 @@
 #include "sounds.hpp"
 #include "filters.hpp"
 #include <cstdint>
-#include <iostream>
 #include <numbers>
-#include <ostream>
 
 std::vector<Complex> play_note(
   const std::size_t sample_rate,
@@ -43,6 +41,7 @@ std::vector<Complex> play_note(
       std::sin((1 - delta) * half_omega) / std::sin((1 + delta) * half_omega)
     };
 
+    // TODO: Make R independent of duration
     const double R{
       std::pow(0.001, (1.0 / (duration * static_cast<double>(sample_rate))))
     };
@@ -56,6 +55,8 @@ std::vector<Complex> play_note(
       samples
     );
   }
+
+  // TODO: Consider adding a fadeout at the end just so it's better sounding
 
   return samples;
 }
